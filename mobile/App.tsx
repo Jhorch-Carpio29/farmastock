@@ -9,7 +9,7 @@ import { Conteo, Linea } from './src/pantallas/Conteo';
 import { Login } from './src/pantallas/Login';
 import { Movimiento } from './src/pantallas/Movimiento';
 import { Sincronizar } from './src/pantallas/Sincronizar';
-import { color } from './src/ui';
+import { Boton, color, estilos } from './src/ui';
 
 const PESTANAS = ['Catálogo', 'Conteo', 'Sincronizar'] as const;
 type Pestana = (typeof PESTANAS)[number];
@@ -30,11 +30,20 @@ export default function App() {
 }
 
 function Contenido() {
-  const { listo, sesion, enLinea, cola, aviso, avisar } = useEstado();
+  const { listo, sesion, enLinea, cola, aviso, avisar, cerrarSesion } = useEstado();
   const [pestana, setPestana] = useState<Pestana>('Catálogo');
   const [elegido, setElegido] = useState<Producto | null>(null);
   // La lista de conteo vive aquí para no perderse al cambiar de pestaña.
   const [conteo, setConteo] = useState<Linea[]>([]);
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
+
+  // Cada cuenta empieza con la pantalla limpia.
+  useEffect(() => {
+    setPestana('Catálogo');
+    setElegido(null);
+    setConteo([]);
+    setConfirmarSalida(false);
+  }, [sesion?.usuario]);
 
   useEffect(() => {
     if (!aviso) return;
@@ -54,6 +63,28 @@ function Contenido() {
         <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>FarmaStock Almacén</Text>
         <Text style={{ color: '#fff' }}>{enLinea ? '🟢 En línea' : '🔴 Sin conexión'}</Text>
       </View>
+
+      <View style={[estilos.fila, { paddingHorizontal: 14, paddingVertical: 8, backgroundColor: color.tarjeta, borderBottomWidth: 1, borderColor: color.borde }]}>
+        <View style={{ flex: 1 }}>
+          <Text style={estilos.nombre}>👤 Modo {sesion.rol === 'ADMIN' ? 'Supervisor' : 'Operador'}</Text>
+          <Text style={estilos.suave}>{sesion.nombre}</Text>
+        </View>
+        <Boton
+          titulo="Cambiar rol / Salir"
+          secundario
+          onPress={() => (pendientes > 0 ? setConfirmarSalida(true) : cerrarSesion())}
+        />
+      </View>
+
+      {confirmarSalida && (
+        <View accessibilityRole="alert" style={{ padding: 12, gap: 8, backgroundColor: color.alertaFondo }}>
+          <Text style={{ color: color.alerta }}>
+            Hay {pendientes} movimiento(s) sin sincronizar. Se enviarán con la próxima cuenta que ingrese.
+          </Text>
+          <Boton titulo="Salir de todos modos" onPress={cerrarSesion} />
+          <Boton titulo="Cancelar" secundario onPress={() => setConfirmarSalida(false)} />
+        </View>
+      )}
 
       {aviso && (
         <Pressable

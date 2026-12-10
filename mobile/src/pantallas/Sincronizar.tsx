@@ -6,7 +6,7 @@ import { Boton, Insignia, color, estilos } from '../ui';
 const TONO = { PENDIENTE: 'alerta', ENVIADO: 'exito', RECHAZADO: 'peligro' } as const;
 
 export function Sincronizar() {
-  const { cola, enLinea, simularSinRed, setSimularSinRed, sincronizar, sincronizando, limpiarHistorial, sesion, cerrarSesion } =
+  const { cola, enLinea, simularSinRed, setSimularSinRed, sincronizar, sincronizando, limpiarHistorial } =
     useEstado();
   const pendientes = cola.filter((o) => o.estado === 'PENDIENTE').length;
 
@@ -52,10 +52,7 @@ export function Sincronizar() {
         )}
       />
 
-      <View style={{ gap: 8 }}>
-        {cola.length > pendientes && <Boton titulo="Limpiar historial" secundario onPress={limpiarHistorial} />}
-        <Boton titulo={`Cerrar sesión (${sesion?.usuario})`} secundario onPress={cerrarSesion} />
-      </View>
+      {cola.length > pendientes && <Boton titulo="Limpiar historial" secundario onPress={limpiarHistorial} />}
     </View>
   );
 }

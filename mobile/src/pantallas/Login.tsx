@@ -28,18 +28,22 @@ export function Login() {
       <Text style={{ fontSize: 30, fontWeight: '800', color: color.primario, textAlign: 'center' }}>
         FarmaStock
       </Text>
-      <Text style={[estilos.suave, { textAlign: 'center', marginBottom: 24 }]}>Almacén · App del operador</Text>
+      <Text style={[estilos.suave, { textAlign: 'center', marginBottom: 24 }]}>App móvil de almacén</Text>
 
+      {/* Cuentas públicas de demostración (ver api/seed.ts) */}
+      <Text style={[estilos.nombre, { marginBottom: 8 }]}>Ingreso rápido: elija un rol</Text>
+      <View style={{ gap: 8, marginBottom: 24 }}>
+        <Boton titulo="📦 Entrar como Operador" deshabilitado={cargando} onPress={() => entrar('operador', 'operador123')} />
+        <Boton titulo="🛡️ Entrar como Supervisor" deshabilitado={cargando} onPress={() => entrar('admin', 'admin123')} />
+      </View>
+
+      <Text style={[estilos.nombre, { marginBottom: 8 }]}>O ingrese con su cuenta</Text>
       <Campo etiqueta="Usuario" value={usuario} onChangeText={setUsuario} autoCapitalize="none" />
       <Campo etiqueta="Contraseña" value={clave} onChangeText={setClave} secureTextEntry />
       <Campo etiqueta="Servidor (API)" value={url} onChangeText={setUrl} autoCapitalize="none" />
       {!!error && <Text style={{ color: color.peligro, marginBottom: 10 }}>{error}</Text>}
 
-      <View style={{ gap: 8 }}>
-        <Boton titulo={cargando ? 'Ingresando…' : 'Ingresar'} onPress={() => entrar()} deshabilitado={cargando} />
-        {/* Cuenta pública de demostración (ver api/seed.ts) */}
-        <Boton titulo="Entrar como operador (demo)" secundario onPress={() => entrar('operador', 'operador123')} />
-      </View>
+      <Boton titulo={cargando ? 'Ingresando…' : 'Ingresar'} secundario onPress={() => entrar()} deshabilitado={cargando} />
     </ScrollView>
   );
 }
