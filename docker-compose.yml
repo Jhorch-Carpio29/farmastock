@@ -1,0 +1,24 @@
+# Entorno local completo:  docker compose up --build
+#   Web -> http://localhost:8080
+#   API -> http://localhost:3000
+name: farmastock
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      - '3000:3000'
+    volumes:
+      # Los cambios se guardan en el db.json de su equipo.
+      - ./db.json:/data/db.json
+
+  web:
+    build: .
+    image: farmastock-web:local
+    ports:
+      - '8080:80'
+    depends_on:
+      api:
+        condition: service_healthy

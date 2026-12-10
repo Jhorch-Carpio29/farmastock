@@ -1,0 +1,157 @@
+<h2 mat-dialog-title>{{ esEdicion ? 'Editar Producto' : 'Nuevo Producto' }}</h2>
+@if (guardando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <mat-dialog-content>
+    <!-- ───── Identificación: validaciones síncronas y asíncronas ───── -->
+    <section formGroupName="identificacion">
+      <h3><mat-icon>qr_code_2</mat-icon> Identificación</h3>
+      <div class="rejilla">
+        <mat-form-field>
+          <mat-label>SKU</mat-label>
+          <input matInput formControlName="sku" placeholder="PRD-0000" maxlength="8"
+                 autocomplete="off" (input)="mayusculas('sku', $event)" />
+          @if (identificacion.sku.pending) {
+            <mat-spinner matSuffix diameter="18" />
+          } @else if (identificacion.sku.valid && identificacion.sku.dirty) {
+            <mat-icon matSuffix class="ok">check_circle</mat-icon>
+          }
+          <mat-hint>{{ esEdicion ? 'El SKU no se puede modificar' : 'Formato PRD-0000' }}</mat-hint>
+          <mat-error>{{ error(identificacion.sku) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Código de barras (EAN)</mat-label>
+          <input matInput formControlName="codigoBarras" inputmode="numeric" maxlength="13" autocomplete="off" />
+          @if (identificacion.codigoBarras.pending) {
+            <mat-spinner matSuffix diameter="18" />
+          }
+          <button mat-icon-button matSuffix type="button" aria-label="Generar código de barras"
+                  title="Generar código" (click)="generarCodigoBarras()">
+            <mat-icon>autorenew</mat-icon>
+          </button>
+          <mat-error>{{ error(identificacion.codigoBarras) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="completo">
+          <mat-label>Nombre del producto</mat-label>
+          <input matInput #nombre formControlName="nombre" maxlength="80" autocomplete="off" />
+          <mat-hint align="end">{{ nombre.value.length }}/80</mat-hint>
+          <mat-error>{{ error(identificacion.nombre) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Categoría</mat-label>
+          <mat-select formControlName="categoria">
+            @for (c of categorias; track c) {
+              <mat-option [value]="c">{{ c }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ error(identificacion.categoria) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Proveedor (opcional)</mat-label>
+          <mat-select formControlName="proveedorId">
+            <mat-option [value]="null">Sin proveedor</mat-option>
+            @for (p of datos.proveedores; track p.id) {
+              <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- ───── Precios y rentabilidad: validación cruzada del grupo ───── -->
+    <section formGroupName="precios">
+      <h3><mat-icon>payments</mat-icon> Precios y rentabilidad</h3>
+      <div class="rejilla">
+        <mat-form-field>
+          <mat-label>Costo de compra</mat-label>
+          <span matTextPrefix>S/&nbsp;</span>
+          <input matInput type="number" formControlName="costoCompra" min="0" step="0.10" />
+          <mat-error>{{ error(precios.costoCompra) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Precio de venta</mat-label>
+          <span matTextPrefix>S/&nbsp;</span>
+          <input matInput type="number" formControlName="precioVenta" min="0" step="0.10"
+                 [errorStateMatcher]="errorRentabilidad" />
+          <mat-error>
+            {{ error(precios.precioVenta) || 'Debe ser mayor que el costo' }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+      @if (form.controls.precios.hasError('rentabilidad')) {
+        <p class="aviso peligro" role="alert">
+          <mat-icon>warning</mat-icon> {{ form.controls.precios.errors?.['rentabilidad'] }}
+        </p>
+      } @else if (margen) {
+        <p class="aviso exito">
+          <mat-icon>trending_up</mat-icon>
+          Ganancia por unidad: {{ margen.ganancia | currency: 'PEN' : 'S/ ' }} (margen {{ margen.porcentaje }}%)
+        </p>
+      }
+    </section>
+
+    <!-- ───── Control de inventario: validación condicional ───── -->
+    <section formGroupName="inventario">
+      <h3><mat-icon>inventory</mat-icon> Control de inventario</h3>
+      <div class="rejilla">
+        <mat-form-field>
+          <mat-label>Stock mínimo</mat-label>
+          <input matInput type="number" formControlName="stockMinimo" min="1" step="1" />
+          <mat-hint>Punto de reorden</mat-hint>
+          <mat-error>{{ error(inventario.stockMinimo) }}</mat-error>
+        </mat-form-field>
+
+        @if (producto) {
+          <div class="stock-lectura">
+            <span>Stock actual</span>
+            <strong>{{ producto.stockActual }}</strong>
+            <small>Calculado desde el Kardex (no editable)</small>
+          </div>
+        } @else {
+          <mat-form-field>
+            <mat-label>Stock inicial</mat-label>
+            <input matInput type="number" formControlName="stockInicial" min="0" step="1" />
+            <mat-hint>Se registra como entrada en el Kardex</mat-hint>
+            <mat-error>{{ error(inventario.stockInicial) }}</mat-error>
+          </mat-form-field>
+        }
+
+        <mat-slide-toggle formControlName="esPerecedero" class="completo">
+          ¿Es producto perecedero?
+        </mat-slide-toggle>
+
+        <mat-form-field>
+          <mat-label>Fecha de vencimiento</mat-label>
+          <input matInput type="date" formControlName="fechaVencimiento" />
+          <mat-error>{{ error(inventario.fechaVencimiento) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Lote</mat-label>
+          <input matInput formControlName="lote" placeholder="L2027-A1" maxlength="11"
+                 (input)="mayusculas('lote', $event)" />
+          <mat-error>{{ error(inventario.lote) }}</mat-error>
+        </mat-form-field>
+      </div>
+    </section>
+
+    @if (errorServidor()) {
+      <p class="aviso peligro" role="alert"><mat-icon>error</mat-icon> {{ errorServidor() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="intentarCerrar()">Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="guardando() || form.pending">
+      <mat-icon>save</mat-icon>
+      {{ esEdicion ? 'Actualizar Producto' : 'Guardar Producto' }}
+    </button>
+  </mat-dialog-actions>
+</form>

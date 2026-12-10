@@ -1,0 +1,13 @@
+node_modules
+dist
+.angular
+coverage
+mobile
+.git
+.github
+.vscode
+.claude
+*.log
+*.md
+Dockerfile
+docker-compose.yml

@@ -1,0 +1,47 @@
+mat-dialog-content {
+  max-height: 68vh;
+}
+
+section + section {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-primary);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.completo {
+  grid-column: 1 / -1;
+}
+
+.ok {
+  color: #1b7f4b;
+}
+
+.stock-lectura {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+
+  strong {
+    font-size: 20px;
+  }
+}
+
+mat-spinner {
+  margin-right: 8px;
+}
